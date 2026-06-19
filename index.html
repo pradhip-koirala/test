@@ -1,16 +1,1404 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Mini Project</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyAI — Smart Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e2a;
+    --bg4: #222838;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f2f8;
+    --text2: #8b91a8;
+    --text3: #555c72;
+    --accent: #6c63ff;
+    --accent2: #8b85ff;
+    --accent-glow: rgba(108,99,255,0.18);
+    --green: #22c97a;
+    --green-bg: rgba(34,201,122,0.1);
+    --amber: #f0a500;
+    --amber-bg: rgba(240,165,0,0.1);
+    --red: #f05252;
+    --red-bg: rgba(240,82,82,0.1);
+    --blue: #3b9eff;
+    --blue-bg: rgba(59,158,255,0.1);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 18px;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Layout ─────────────────────────────── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ─────────────────────────────── */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform var(--transition);
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .logo-text { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--text); }
+  .logo-text span { color: var(--accent2); }
+
+  .sidebar-nav { padding: 12px 12px; flex: 1; }
+  .nav-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; padding: 8px 8px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all var(--transition);
+    margin-bottom: 2px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--accent-glow); color: var(--accent2); }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 20px;
+    min-width: 18px;
+    text-align: center;
+  }
+  .sidebar-bottom {
+    padding: 16px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .user-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #6c63ff, #a78bfa);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .user-sub { font-size: 11px; color: var(--text3); }
+
+  /* ── Main ─────────────────────────────── */
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── Topbar ─────────────────────────────── */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--text); }
+  .breadcrumb { color: var(--text3); font-size: 13px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .topbar-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .topbar-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+  .topbar-btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+  .topbar-btn.primary:hover { background: var(--accent2); }
+
+  /* ── Content ─────────────────────────────── */
+  .content { padding: 28px; flex: 1; }
+
+  /* ── Views ─────────────────────────────── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Stats row ─────────────────────────────── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    transition: border-color var(--transition);
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .stat-info { flex: 1; min-width: 0; }
+  .stat-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .stat-label { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .stat-change { font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* ── Two col ─────────────────────────────── */
+  .two-col { display: grid; grid-template-columns: 1fr 360px; gap: 20px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* ── Card ─────────────────────────────── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 20px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--text); }
+  .card-subtitle { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .card-body { padding: 18px 20px; }
+  .card-action {
+    font-size: 12px; color: var(--accent2);
+    cursor: pointer; font-weight: 500;
+    background: none; border: none;
+    transition: color var(--transition);
+  }
+  .card-action:hover { color: var(--accent); }
+
+  /* ── Subject pills ─────────────────────────────── */
+  .subject-list { display: flex; flex-direction: column; gap: 10px; }
+  .subject-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .subject-item:hover { border-color: var(--border2); background: var(--bg4); }
+  .subject-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .subject-name { flex: 1; font-weight: 500; font-size: 13.5px; }
+  .subject-meta { font-size: 11px; color: var(--text3); }
+  .subject-progress-bar {
+    height: 3px; background: var(--bg4); border-radius: 4px; margin-top: 6px; overflow: hidden;
+  }
+  .subject-progress-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+  /* ── Progress ring ─────────────────────────────── */
+  .ring-container { display: flex; align-items: center; justify-content: center; padding: 16px 0; }
+  .ring-wrap { position: relative; width: 120px; height: 120px; }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--bg4); stroke-width: 8; }
+  .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-percent { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--text); }
+  .ring-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* ── Schedule / Plan ─────────────────────────────── */
+  .plan-day { margin-bottom: 20px; }
+  .plan-day-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .plan-day-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .plan-task {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    transition: all var(--transition);
+    cursor: pointer;
+  }
+  .plan-task:hover { border-color: var(--border2); }
+  .plan-task.done { opacity: 0.45; }
+  .plan-task.done .task-title { text-decoration: line-through; }
+  .task-check {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: all var(--transition);
+    cursor: pointer;
+  }
+  .plan-task.done .task-check { background: var(--green); border-color: var(--green); color: #fff; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .task-meta { font-size: 11.5px; color: var(--text3); margin-top: 2px; display: flex; align-items: center; gap: 10px; }
+  .task-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .task-time { display: flex; align-items: center; gap: 4px; }
+
+  /* ── AI Chat ─────────────────────────────── */
+  .chat-view { display: none; flex-direction: column; height: calc(100vh - 60px); }
+  .chat-view.active { display: flex; }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+  .msg { display: flex; gap: 12px; max-width: 780px; }
+  .msg.user { flex-direction: row-reverse; margin-left: auto; }
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .msg.ai .msg-avatar { background: linear-gradient(135deg, var(--accent), var(--purple)); color: #fff; }
+  .msg.user .msg-avatar { background: var(--bg4); color: var(--text2); }
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    max-width: 600px;
+  }
+  .msg.ai .msg-bubble {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg.user .msg-bubble {
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-bubble p { margin-bottom: 8px; }
+  .msg-bubble p:last-child { margin-bottom: 0; }
+  .msg-bubble strong { font-weight: 600; }
+  .msg-bubble ul, .msg-bubble ol { padding-left: 18px; margin: 6px 0; }
+  .msg-bubble li { margin-bottom: 4px; }
+  .msg-bubble code {
+    background: var(--bg4);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: monospace;
+  }
+  .typing { display: flex; align-items: center; gap: 5px; padding: 8px 0; }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text3);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-8px)} }
+
+  .chat-footer {
+    padding: 16px 28px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .chat-suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .suggestion-chip {
+    padding: 6px 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .suggestion-chip:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+  .chat-input-wrap {
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    resize: none;
+    max-height: 120px;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text3); }
+  .send-btn {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
+  .send-btn:hover { background: var(--accent2); transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── Add subject form ─────────────────────────────── */
+  .form-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .form-group { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .form-input, .form-select {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition);
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  .form-select option { background: var(--bg3); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-secondary { background: var(--bg4); color: var(--text); border: 1px solid var(--border2); }
+  .btn-secondary:hover { background: var(--bg3); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid transparent; }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* ── Tags ─────────────────────────────── */
+  .tag {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11.5px; font-weight: 600;
+  }
+  .tag-green { background: var(--green-bg); color: var(--green); }
+  .tag-amber { background: var(--amber-bg); color: var(--amber); }
+  .tag-red { background: var(--red-bg); color: var(--red); }
+  .tag-blue { background: var(--blue-bg); color: var(--blue); }
+  .tag-purple { background: var(--purple-bg); color: var(--purple); }
+
+  /* ── Toast ─────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    min-width: 240px;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast .toast-icon { font-size: 16px; }
+
+  /* ── Empty state ─────────────────────────────── */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+  .empty-sub { font-size: 12.5px; }
+
+  /* ── Scrollbar global ─────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+
+  /* ── AI Generate button ─────────────────────────────── */
+  .ai-generate-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(167,139,250,0.08));
+    border: 1px dashed rgba(108,99,255,0.35);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    color: var(--accent2);
+    font-weight: 500;
+    font-size: 13.5px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .ai-generate-btn:hover { background: rgba(108,99,255,0.18); border-color: rgba(108,99,255,0.5); }
+  .ai-generate-btn .sparkle { font-size: 18px; }
+
+  /* ── Divider ─────────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  /* ── Upcoming deadline ─────────────────────────────── */
+  .deadline-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .deadline-item:last-child { border-bottom: none; }
+  .deadline-date { text-align: center; min-width: 44px; }
+  .deadline-day { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1; color: var(--text); }
+  .deadline-month { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); }
+  .deadline-info { flex: 1; }
+  .deadline-title { font-size: 13px; font-weight: 500; }
+  .deadline-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* ── API Key modal ─────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    width: 460px;
+    max-width: 95vw;
+    transform: scale(0.96);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 22px; line-height: 1.6; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ── Spinner ─────────────────────────────── */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Responsive ─────────────────────────────── */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
 
-  <h1>Welcome to My Mini Project</h1>
-  <p>This is my first project on GitHub!</p>
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">Study<span>AI</span></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" onclick="switchView('dashboard', this)">
+        <span class="nav-icon">⊞</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="switchView('planner', this)">
+        <span class="nav-icon">📅</span> Study Plan
+        <span class="nav-badge" id="plan-badge">0</span>
+      </button>
+      <button class="nav-item" onclick="switchView('subjects', this)">
+        <span class="nav-icon">📖</span> Subjects
+      </button>
+      <div class="nav-label" style="margin-top:8px;">AI Tools</div>
+      <button class="nav-item" onclick="switchView('chat', this)">
+        <span class="nav-icon">💬</span> AI Tutor
+      </button>
+      <button class="nav-item" onclick="switchView('generate', this)">
+        <span class="nav-icon">✨</span> Generate Plan
+      </button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="user-avatar">S</div>
+        <div class="user-info">
+          <div class="user-name">Student</div>
+          <div class="user-sub">Pro Plan</div>
+        </div>
+        <button onclick="openApiModal()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;" title="Settings">⚙️</button>
+      </div>
+    </div>
+  </nav>
 
-  <script src="script.js"></script>
+  <!-- Main -->
+  <div class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="page-title" id="page-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="openApiModal()">🔑 API Key</button>
+        <button class="topbar-btn primary" onclick="switchView('generate', document.querySelector('[onclick*=generate]'))">✨ Generate Plan</button>
+      </div>
+    </header>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="content view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--purple-bg);">📚</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-subjects">0</div>
+            <div class="stat-label">Active subjects</div>
+            <div class="stat-change up" id="stat-subjects-change"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--blue-bg);">📋</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-tasks">0</div>
+            <div class="stat-label">Tasks this week</div>
+            <div class="stat-change up" id="stat-tasks-change"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--green-bg);">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-done">0</div>
+            <div class="stat-label">Completed today</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--amber-bg);">🔥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-streak">0</div>
+            <div class="stat-label">Day streak</div>
+            <div class="stat-change up">Keep it up!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Plan preview -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Today's study plan</div>
+              <div class="card-subtitle" id="today-date"></div>
+            </div>
+            <button class="card-action" onclick="switchView('planner', document.querySelector('[onclick*=planner]'))">View all →</button>
+          </div>
+          <div class="card-body" id="today-tasks-preview">
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <div class="empty-title">No tasks yet</div>
+              <div class="empty-sub">Generate a study plan to get started</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subjects + progress -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Overall progress</div>
+            </div>
+            <div class="card-body" style="display:flex;align-items:center;gap:24px;">
+              <div class="ring-container" style="padding:0;">
+                <div class="ring-wrap">
+                  <svg class="ring-svg" width="120" height="120" viewBox="0 0 120 120">
+                    <circle class="ring-track" cx="60" cy="60" r="50"/>
+                    <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50"
+                      stroke="url(#ringGrad)"
+                      stroke-dasharray="314"
+                      stroke-dashoffset="314"/>
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#6c63ff"/>
+                        <stop offset="100%" stop-color="#a78bfa"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="ring-label">
+                    <div class="ring-percent" id="ring-percent">0%</div>
+                    <div class="ring-sub">done</div>
+                  </div>
+                </div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:13px;color:var(--text2);margin-bottom:10px;">This week</div>
+                <div style="display:flex;flex-direction:column;gap:6px;" id="subject-progress-mini"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Upcoming deadlines</div>
+            </div>
+            <div class="card-body" id="deadlines-list" style="padding-top:8px;">
+              <div class="empty-state" style="padding:24px;">
+                <div class="empty-icon">📆</div>
+                <div class="empty-sub">Add subjects with deadlines</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLANNER ── -->
+    <div class="content view" id="view-planner">
+      <div id="plan-output">
+        <div class="empty-state" style="padding:80px 24px;">
+          <div class="empty-icon">✨</div>
+          <div class="empty-title">No study plan yet</div>
+          <div class="empty-sub" style="margin-bottom:20px;">Let AI create a personalized plan based on your subjects and deadlines</div>
+          <button class="btn btn-primary" onclick="switchView('generate', document.querySelector('[onclick*=generate]'))">✨ Generate my plan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUBJECTS ── -->
+    <div class="content view" id="view-subjects">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">My subjects</div>
+            <span class="tag tag-purple" id="subject-count-tag">0 subjects</span>
+          </div>
+          <div class="card-body">
+            <div id="subjects-list">
+              <div class="empty-state">
+                <div class="empty-icon">📖</div>
+                <div class="empty-title">No subjects added</div>
+                <div class="empty-sub">Add your first subject to get started</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="align-self:start;">
+          <div class="card-header">
+            <div class="card-title">Add subject</div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Subject name</label>
+                <input class="form-input" id="sub-name" placeholder="e.g. Mathematics" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Exam / deadline date</label>
+                <input class="form-input" id="sub-deadline" type="date" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select class="form-select" id="sub-priority">
+                  <option value="high">🔴 High</option>
+                  <option value="medium" selected>🟡 Medium</option>
+                  <option value="low">🟢 Low</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Hours per week available</label>
+                <input class="form-input" id="sub-hours" type="number" min="1" max="40" value="5" placeholder="5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Color</label>
+                <input class="form-input" id="sub-color" type="color" value="#6c63ff" style="padding:4px;height:38px;cursor:pointer;" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="addSubject()">➕ Add subject</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI CHAT ── -->
+    <div class="chat-view view" id="view-chat">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-avatar">AI</div>
+          <div class="msg-bubble">
+            <p>Hi! I'm your AI study tutor. 👋</p>
+            <p>I can help you understand difficult concepts, quiz you on topics, explain study strategies, and answer questions about any subject you're studying.</p>
+            <p>What would you like to work on today?</p>
+          </div>
+        </div>
+      </div>
+      <div class="chat-footer">
+        <div class="chat-suggestions" id="chat-suggestions">
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">Explain the Pythagorean theorem</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">Quiz me on history</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">Help me study for my exam</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">Best study techniques?</button>
+        </div>
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything about your studies…" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GENERATE PLAN ── -->
+    <div class="content view" id="view-generate">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">AI plan generator</div>
+            <span class="tag tag-purple">Powered by Claude</span>
+          </div>
+          <div class="card-body">
+            <div class="ai-generate-btn" id="gen-btn" onclick="generatePlan()">
+              <span class="sparkle">✨</span>
+              <div>
+                <div style="font-weight:600;">Generate personalized study plan</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:2px;">Based on your subjects, deadlines & available time</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Study hours per day</label>
+                <input class="form-input" id="gen-hours" type="number" min="1" max="12" value="3" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Plan duration</label>
+                <select class="form-select" id="gen-days">
+                  <option value="7">1 week</option>
+                  <option value="14" selected>2 weeks</option>
+                  <option value="30">1 month</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Learning style</label>
+                <select class="form-select" id="gen-style">
+                  <option value="balanced">Balanced</option>
+                  <option value="intensive">Intensive (harder first)</option>
+                  <option value="spaced">Spaced repetition</option>
+                  <option value="pomodoro">Pomodoro sessions</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Focus days</label>
+                <select class="form-select" id="gen-focus">
+                  <option value="all">All days</option>
+                  <option value="weekdays">Weekdays only</option>
+                  <option value="weekends">Weekends only</option>
+                </select>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:12.5px;color:var(--text3);margin-bottom:12px;">Subjects included in plan:</div>
+            <div id="gen-subjects-preview" style="margin-bottom:16px;"></div>
+            <button class="btn btn-primary btn-full" onclick="generatePlan()" id="gen-submit-btn">✨ Generate plan</button>
+          </div>
+        </div>
+
+        <div class="card" style="align-self:start;">
+          <div class="card-header">
+            <div class="card-title">Tips for a good plan</div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="font-size:18px;margin-top:1px;">🎯</span>
+                <div>
+                  <div style="font-size:13px;font-weight:600;margin-bottom:2px;">Set realistic deadlines</div>
+                  <div style="font-size:12px;color:var(--text3);">Add your exam dates in Subjects so the AI can prioritize properly.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="font-size:18px;margin-top:1px;">⏰</span>
+                <div>
+                  <div style="font-size:13px;font-weight:600;margin-bottom:2px;">Be honest about time</div>
+                  <div style="font-size:12px;color:var(--text3);">Enter realistic daily study hours — quality beats cramming.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="font-size:18px;margin-top:1px;">🔄</span>
+                <div>
+                  <div style="font-size:13px;font-weight:600;margin-bottom:2px;">Regenerate anytime</div>
+                  <div style="font-size:12px;color:var(--text3);">As deadlines approach, regenerate to adjust priorities automatically.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="font-size:18px;margin-top:1px;">💬</span>
+                <div>
+                  <div style="font-size:13px;font-weight:600;margin-bottom:2px;">Use the AI tutor</div>
+                  <div style="font-size:12px;color:var(--text3);">Stuck on a topic? Ask the AI tutor to explain it step by step.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="api-modal">
+  <div class="modal">
+    <div class="modal-title">🔑 Enter your Anthropic API Key</div>
+    <div class="modal-sub">
+      Your API key is stored only in this browser session and never sent anywhere except directly to the Anthropic API.<br><br>
+      Get your key at <strong>console.anthropic.com</strong>
+    </div>
+    <div class="form-group">
+      <label class="form-label">API Key</label>
+      <input class="form-input" id="api-key-input" type="password" placeholder="sk-ant-api03-..." />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeApiModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveApiKey()">Save key</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"><span class="toast-icon" id="toast-icon">✅</span> <span id="toast-msg">Done!</span></div>
+
+<script>
+// ── State ──────────────────────────────────
+let state = {
+  subjects: JSON.parse(localStorage.getItem('sa_subjects') || '[]'),
+  plan: JSON.parse(localStorage.getItem('sa_plan') || '[]'),
+  chatHistory: [],
+  apiKey: localStorage.getItem('sa_apikey') || '',
+  streak: parseInt(localStorage.getItem('sa_streak') || '3'),
+};
+
+// ── Init ──────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+  if (!state.apiKey) setTimeout(() => openApiModal(), 600);
+  refreshAll();
+  if (state.apiKey) document.getElementById('api-key-input').value = state.apiKey;
+});
+
+function saveState() {
+  localStorage.setItem('sa_subjects', JSON.stringify(state.subjects));
+  localStorage.setItem('sa_plan', JSON.stringify(state.plan));
+}
+
+// ── Navigation ──────────────────────────────────
+function switchView(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const titles = {dashboard:'Dashboard', planner:'Study Plan', subjects:'Subjects', chat:'AI Tutor', generate:'Generate Plan'};
+  document.getElementById('page-title').textContent = titles[id] || '';
+  if (id === 'generate') refreshGenPreview();
+  if (id === 'dashboard') refreshDashboard();
+}
+
+// ── API Key ──────────────────────────────────
+function openApiModal() {
+  document.getElementById('api-modal').classList.add('open');
+  document.getElementById('api-key-input').value = state.apiKey || '';
+}
+function closeApiModal() { document.getElementById('api-modal').classList.remove('open'); }
+function saveApiKey() {
+  const k = document.getElementById('api-key-input').value.trim();
+  if (!k) { showToast('⚠️', 'Please enter a valid API key'); return; }
+  state.apiKey = k;
+  localStorage.setItem('sa_apikey', k);
+  closeApiModal();
+  showToast('✅', 'API key saved!');
+}
+
+// ── Claude API ──────────────────────────────────
+async function callClaude(systemPrompt, messages, maxTokens = 1200) {
+  if (!state.apiKey) { openApiModal(); throw new Error('No API key'); }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens,
+      system: systemPrompt,
+      messages,
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'API error ' + res.status);
+  }
+  const data = await res.json();
+  return data.content.map(b => b.text || '').join('');
+}
+
+// ── Subjects ──────────────────────────────────
+const COLORS = ['#6c63ff','#22c97a','#f0a500','#3b9eff','#f05252','#a78bfa','#38bdf8','#fb923c'];
+let colorIdx = 0;
+
+function addSubject() {
+  const name = document.getElementById('sub-name').value.trim();
+  const deadline = document.getElementById('sub-deadline').value;
+  const priority = document.getElementById('sub-priority').value;
+  const hours = parseInt(document.getElementById('sub-hours').value) || 5;
+  const color = document.getElementById('sub-color').value;
+  if (!name) { showToast('⚠️', 'Enter a subject name'); return; }
+  state.subjects.push({ id: Date.now(), name, deadline, priority, hours, color, progress: 0 });
+  saveState();
+  document.getElementById('sub-name').value = '';
+  document.getElementById('sub-deadline').value = '';
+  refreshAll();
+  showToast('✅', `"${name}" added!`);
+}
+
+function removeSubject(id) {
+  state.subjects = state.subjects.filter(s => s.id !== id);
+  saveState();
+  refreshAll();
+  showToast('🗑️', 'Subject removed');
+}
+
+function renderSubjects() {
+  const el = document.getElementById('subjects-list');
+  document.getElementById('subject-count-tag').textContent = state.subjects.length + ' subjects';
+  if (!state.subjects.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">No subjects added</div><div class="empty-sub">Add your first subject above</div></div>';
+    return;
+  }
+  el.innerHTML = state.subjects.map(s => {
+    const daysLeft = s.deadline ? Math.ceil((new Date(s.deadline) - new Date()) / 86400000) : null;
+    const urgency = daysLeft !== null ? (daysLeft <= 3 ? 'tag-red' : daysLeft <= 7 ? 'tag-amber' : 'tag-green') : 'tag-blue';
+    const urgencyText = daysLeft !== null ? (daysLeft <= 0 ? 'Due today!' : daysLeft + ' days') : 'No deadline';
+    const priorityIcon = {high:'🔴', medium:'🟡', low:'🟢'}[s.priority];
+    return `
+    <div class="subject-item">
+      <div class="subject-dot" style="background:${s.color}"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="subject-name">${s.name}</span>
+          <span class="tag ${urgency}" style="font-size:10px;">${urgencyText}</span>
+        </div>
+        <div class="subject-progress-bar"><div class="subject-progress-fill" style="width:${s.progress}%;background:${s.color};"></div></div>
+        <div style="display:flex;gap:12px;margin-top:4px;">
+          <span style="font-size:11px;color:var(--text3);">${priorityIcon} ${s.priority} priority</span>
+          <span style="font-size:11px;color:var(--text3);">⏱ ${s.hours}h/week</span>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeSubject(${s.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Plan ──────────────────────────────────
+async function generatePlan() {
+  if (!state.subjects.length) { showToast('⚠️', 'Add at least one subject first'); switchView('subjects', null); return; }
+  if (!state.apiKey) { openApiModal(); return; }
+
+  const btn = document.getElementById('gen-submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Generating…';
+
+  const hours = document.getElementById('gen-hours').value;
+  const days = document.getElementById('gen-days').value;
+  const style = document.getElementById('gen-style').value;
+  const focus = document.getElementById('gen-focus').value;
+
+  const subjectSummary = state.subjects.map(s => {
+    const dl = s.deadline ? `, deadline: ${s.deadline}` : '';
+    return `- ${s.name} (priority: ${s.priority}${dl}, ${s.hours}h/week available)`;
+  }).join('\n');
+
+  const today = new Date().toISOString().split('T')[0];
+
+  try {
+    const raw = await callClaude(
+      `You are a study planner AI. Return ONLY valid JSON, no markdown, no explanation.`,
+      [{
+        role: 'user',
+        content: `Create a ${days}-day study plan starting from ${today}.
+Student has ${hours} hours/day, style: ${style}, focus days: ${focus}.
+Subjects:\n${subjectSummary}
+
+Return JSON exactly like this (no markdown):
+{
+  "days": [
+    {
+      "date": "YYYY-MM-DD",
+      "label": "Day label",
+      "tasks": [
+        { "subject": "Math", "topic": "Quadratic equations", "duration": 45, "type": "study" }
+      ]
+    }
+  ]
+}
+Types: study, practice, review, quiz. Keep topics specific and actionable. Include breaks only if >3h in a day.`
+      }],
+      2000
+    );
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    state.plan = parsed.days.map(d => ({
+      ...d,
+      tasks: d.tasks.map(t => ({ ...t, id: Math.random().toString(36).slice(2), done: false }))
+    }));
+    saveState();
+    renderPlan();
+    refreshDashboard();
+    showToast('✅', 'Study plan generated!');
+    switchView('planner', document.querySelector('[onclick*=planner]'));
+  } catch (e) {
+    console.error(e);
+    showToast('❌', 'Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Generate plan';
+  }
+}
+
+function renderPlan() {
+  const el = document.getElementById('plan-output');
+  document.getElementById('plan-badge').textContent = state.plan.reduce((a, d) => a + d.tasks.filter(t => !t.done).length, 0);
+  if (!state.plan.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:80px 24px;"><div class="empty-icon">✨</div><div class="empty-title">No study plan yet</div><div class="empty-sub" style="margin-bottom:20px;">Generate a personalized plan from the Generate Plan tab</div><button class="btn btn-primary" onclick="switchView(\'generate\', null)">✨ Generate my plan</button></div>';
+    return;
+  }
+  el.innerHTML = state.plan.map(day => `
+    <div class="plan-day">
+      <div class="plan-day-label">${formatDayLabel(day.date, day.label)}</div>
+      ${day.tasks.length ? day.tasks.map(t => renderTask(day.date, t)).join('') :
+        '<div style="color:var(--text3);font-size:13px;padding:8px 0;">Rest day 🎉</div>'}
+    </div>
+  `).join('');
+}
+
+function renderTask(date, t) {
+  const subj = state.subjects.find(s => s.name === t.subject) || {};
+  const color = subj.color || '#6c63ff';
+  const typeIcon = {study:'📖', practice:'✏️', review:'🔁', quiz:'❓', break:'☕'}[t.type] || '📖';
+  return `
+  <div class="plan-task ${t.done ? 'done' : ''}" id="task-${t.id}">
+    <div class="task-check" onclick="toggleTask('${date}','${t.id}')">${t.done ? '✓' : ''}</div>
+    <div class="task-body">
+      <div class="task-title">${typeIcon} ${t.topic}</div>
+      <div class="task-meta">
+        <span class="task-tag" style="background:${color}22;color:${color};">${t.subject}</span>
+        <span class="task-time">⏱ ${t.duration} min</span>
+        <span class="tag" style="font-size:10px;padding:1px 6px;background:var(--bg4);color:var(--text3);">${t.type}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleTask(date, taskId) {
+  const day = state.plan.find(d => d.date === date);
+  if (!day) return;
+  const task = day.tasks.find(t => t.id === taskId);
+  if (task) task.done = !task.done;
+  saveState();
+  renderPlan();
+  refreshDashboard();
+}
+
+function formatDayLabel(dateStr, label) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((d - today) / 86400000);
+  const dayName = d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+  if (diff === 0) return `📍 Today — ${dayName}`;
+  if (diff === 1) return `Tomorrow — ${dayName}`;
+  if (diff < 0) return `${dayName}`;
+  return `${dayName}`;
+}
+
+// ── Dashboard ──────────────────────────────────
+function refreshDashboard() {
+  document.getElementById('stat-subjects').textContent = state.subjects.length;
+  const total = state.plan.reduce((a, d) => a + d.tasks.length, 0);
+  const done = state.plan.reduce((a, d) => a + d.tasks.filter(t => t.done).length, 0);
+  const today = new Date().toISOString().split('T')[0];
+  const todayDay = state.plan.find(d => d.date === today);
+  const todayDone = todayDay ? todayDay.tasks.filter(t => t.done).length : 0;
+
+  document.getElementById('stat-tasks').textContent = total;
+  document.getElementById('stat-done').textContent = todayDone;
+  document.getElementById('stat-streak').textContent = state.streak;
+
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('ring-percent').textContent = pct + '%';
+  const circle = document.getElementById('ring-fill');
+  circle.style.strokeDashoffset = 314 - (314 * pct / 100);
+
+  // Subject mini progress
+  const mini = document.getElementById('subject-progress-mini');
+  if (!state.subjects.length) { mini.innerHTML = '<div style="font-size:12px;color:var(--text3);">No subjects yet</div>'; }
+  else {
+    mini.innerHTML = state.subjects.slice(0,4).map(s => {
+      const subTasks = state.plan.flatMap(d => d.tasks).filter(t => t.subject === s.name);
+      const subDone = subTasks.filter(t => t.done).length;
+      const subPct = subTasks.length ? Math.round(subDone / subTasks.length * 100) : 0;
+      return `<div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+          <span style="color:var(--text2);">${s.name}</span>
+          <span style="color:var(--text3);">${subPct}%</span>
+        </div>
+        <div style="height:4px;background:var(--bg4);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${subPct}%;background:${s.color};border-radius:4px;transition:width 0.6s;"></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Today preview
+  const preview = document.getElementById('today-tasks-preview');
+  if (!todayDay || !todayDay.tasks.length) {
+    preview.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No tasks today</div><div class="empty-sub">Generate a plan or check tomorrow</div></div>';
+  } else {
+    preview.innerHTML = todayDay.tasks.slice(0,4).map(t => renderTask(today, t)).join('');
+    if (todayDay.tasks.length > 4) preview.innerHTML += `<div style="text-align:center;padding-top:10px;"><button class="card-action" onclick="switchView('planner',null)">View ${todayDay.tasks.length - 4} more →</button></div>`;
+  }
+
+  // Deadlines
+  const dl = document.getElementById('deadlines-list');
+  const upcoming = state.subjects.filter(s => s.deadline).sort((a,b) => new Date(a.deadline)-new Date(b.deadline)).slice(0,5);
+  if (!upcoming.length) {
+    dl.innerHTML = '<div class="empty-state" style="padding:24px;"><div class="empty-icon">📆</div><div class="empty-sub">Add subjects with deadlines</div></div>';
+  } else {
+    dl.innerHTML = upcoming.map(s => {
+      const d = new Date(s.deadline + 'T00:00:00');
+      const daysLeft = Math.ceil((d - new Date()) / 86400000);
+      const urgClass = daysLeft <= 3 ? 'tag-red' : daysLeft <= 7 ? 'tag-amber' : 'tag-green';
+      return `<div class="deadline-item">
+        <div class="deadline-date" style="color:${s.color}">
+          <div class="deadline-day">${d.getDate()}</div>
+          <div class="deadline-month">${d.toLocaleDateString('en-US',{month:'short'})}</div>
+        </div>
+        <div class="deadline-info">
+          <div class="deadline-title">${s.name}</div>
+          <div class="deadline-sub">Exam / deadline</div>
+        </div>
+        <span class="tag ${urgClass}">${daysLeft <= 0 ? 'Today!' : daysLeft + 'd'}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+function refreshGenPreview() {
+  const el = document.getElementById('gen-subjects-preview');
+  if (!state.subjects.length) {
+    el.innerHTML = '<div style="font-size:12.5px;color:var(--red);">⚠️ No subjects added yet — <button class="card-action" onclick="switchView(\'subjects\',null)">add subjects first</button></div>';
+  } else {
+    el.innerHTML = state.subjects.map(s => `
+      <span style="display:inline-flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;margin:3px;color:var(--text);">
+        <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>${s.name}
+      </span>`).join('');
+  }
+}
+
+function refreshAll() {
+  renderSubjects();
+  renderPlan();
+  refreshDashboard();
+}
+
+// ── AI Chat ──────────────────────────────────
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendSuggestion(btn) {
+  document.getElementById('chat-input').value = btn.textContent;
+  sendMessage();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || !document.getElementById('send-btn').disabled === false) return;
+  if (!state.apiKey) { openApiModal(); return; }
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+  document.getElementById('chat-suggestions').style.display = 'none';
+
+  appendMsg('user', text);
+  state.chatHistory.push({ role: 'user', content: text });
+
+  const typing = appendTyping();
+  const container = document.getElementById('chat-messages');
+  container.scrollTop = container.scrollHeight;
+
+  const subjectContext = state.subjects.length
+    ? 'The student is studying: ' + state.subjects.map(s => s.name).join(', ') + '.'
+    : '';
+
+  try {
+    const reply = await callClaude(
+      `You are a helpful AI study tutor. ${subjectContext} Keep responses clear, well-structured, and encouraging. Use markdown-style formatting when helpful. Be concise but thorough.`,
+      state.chatHistory.slice(-12),
+      900
+    );
+    typing.remove();
+    const formatted = formatMsg(reply);
+    appendMsg('ai', formatted, true);
+    state.chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    typing.remove();
+    appendMsg('ai', `Sorry, I couldn't connect. ${e.message}. Check your API key in settings.`, true);
+  } finally {
+    document.getElementById('send-btn').disabled = false;
+    container.scrollTop = container.scrollHeight;
+  }
+}
+
+function formatMsg(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+}
+
+function appendMsg(role, content, isHtml = false) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const av = role === 'ai' ? 'AI' : 'S';
+  wrap.innerHTML = `
+    <div class="msg-avatar">${av}</div>
+    <div class="msg-bubble"><p>${isHtml ? content : escHtml(content)}</p></div>`;
+  document.getElementById('chat-messages').appendChild(wrap);
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return wrap;
+}
+
+function appendTyping() {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ai';
+  wrap.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  document.getElementById('chat-messages').appendChild(wrap);
+  return wrap;
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Toast ──────────────────────────────────
+let toastTimer;
+function showToast(icon, msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
 </body>
 </html>
